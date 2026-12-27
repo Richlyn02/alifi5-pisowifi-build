@@ -1,1 +1,30 @@
+name: Build Ruijie EW1200G PRO PisoWiFi Firmware
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-openwrt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenWrt ImageBuilder dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libncurses-dev zlib1g-dev gawk git \
+            gettext libssl-dev xsltproc rsync wget unzip python3 zstd file
+
+      - name: Build OpenWrt 24.10.0 image
+        run: |
+          chmod +x build-rg-ew1200g-pro.sh
+          ./build-rg-ew1200g-pro.sh
+
+      - name: Upload ready-to-flash firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruijie-rg-ew1200g-pro-pisowifi-firmware
+          path: openwrt-imagebuilder-*/bin/targets/ramips/mt7621/*ruijie*.bin
